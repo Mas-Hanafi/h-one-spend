@@ -1,0 +1,35 @@
+# HOne Spend — Self-Hosted Hybrid Docker Compose Stack
+# Run: docker compose up -d
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: hone_spend
+      POSTGRES_USER: hone_migrator
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_in_production}
+    ports:
+      - "5432:5432"
+    volumes:
+      - hone_spend_pgdata:/var/lib/postgresql/data
+      - ./database/migrations/0001_initial_core.sql:/docker-entrypoint-initdb.d/0001_initial_core.sql:ro
+      - ./database/migrations/0002_runtime_guards_and_spend_os.sql:/docker-entrypoint-initdb.d/0002_runtime_guards_and_spend_os.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hone_migrator -d hone_spend"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  hone_spend_pgdata:

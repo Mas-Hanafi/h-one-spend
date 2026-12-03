@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+dist/
+coverage/
+
+# Environment & Neon secrets
+.env
+.env.local
+.env.*.local
+.neon
+.neon/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.log

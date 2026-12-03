@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Material You — Royal Indigo & Porcelain Ice Palette */
+  --color-m3-deep: #1B263B;
+  --color-m3-primary: #2D5A88;
+  --color-m3-secondary: #3B82A6;
+  --color-m3-glacier: #B8D4E3;
+  --color-m3-container: #E8F1F8;
+  --color-m3-surface: #F8FBFE;
+  --color-m3-muted: #4A647D;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: #F8FBFE;
+    background-image:
+      radial-gradient(at 0% 0%, rgba(232, 241, 248, 0.9) 0px, transparent 52%),
+      radial-gradient(at 100% 100%, rgba(184, 212, 227, 0.35) 0px, transparent 52%);
+    background-attachment: fixed;
+    color: #1B263B;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #B8D4E3;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3B82A6;
+}

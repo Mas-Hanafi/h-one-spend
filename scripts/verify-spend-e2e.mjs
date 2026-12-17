@@ -14,6 +14,14 @@ if (!branchId || !hostSuffix || !dbUrl) {
   process.exit(1);
 }
 
+// This suite writes PRs, invoices, payments and immutable journals that can never be removed again.
+// Run it through `npm run verify:e2e` (throwaway branch). Pointing it at the default branch needs an explicit opt-in.
+if (process.env.E2E_BRANCH_RUN !== '1' && process.env.E2E_ALLOW_DEFAULT !== '1') {
+  console.error('Refusing to run: this would leave test data in the database behind this .env.local.');
+  console.error('Use `npm run verify:e2e`, or set E2E_ALLOW_DEFAULT=1 if you really mean to test this database.');
+  process.exit(1);
+}
+
 const API_URL = `https://${branchId}-spendapi${hostSuffix}`;
 const TINY_PNG =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';

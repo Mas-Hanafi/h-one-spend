@@ -2,13 +2,16 @@ import { describe, expect, it } from 'vitest';
 import {
   buildCsvContent,
   checkSoDAction,
+  computeApAging,
   computeBudgetAvailability,
   computeIndonesianInvoiceTax,
+  computeVendorPerformance,
   csvCell,
   escapeHtml,
   evaluateInvoiceMatch,
   maskBankAccount,
 } from './spendDomain';
+import { SPEND_DICT, tSpend } from './i18n';
 
 describe('HOne Spend — Indonesian Tax Engine (PPN & PPh)', () => {
   it('computes PPN 11% with no withholding tax for goods', () => {
@@ -154,5 +157,57 @@ describe('HOne Spend — Segregation of Duties (SoD) & Security Controls', () =>
     const csv = buildCsvContent(['Vendor', 'Formula'], [['PT Demo', '=1+1']]);
     expect(csv.startsWith('\uFEFF')).toBe(true);
     expect(csv).toContain('"\'=1+1"');
+  });
+});
+
+describe('HOne Spend — AP Aging, Vendor Performance & Bilingual i18n', () => {
+  it('classifies open invoices into current, 1-30d, 31-60d, and 60+d aging buckets', () => {
+    const aging = computeApAging(
+      [
+        { due_date: '2026-12-25', net_payable: 10_000_000, paid_amount: 0, status: 'approved' },
+        { due_date: '2026-12-01', net_payable: 5_000_000, paid_amount: 1_000_000, status: 'partially_paid' },
+        { due_date: '2026-11-01', net_payable: 8_000_000, paid_amount: 0, status: 'approved' },
+        { due_date: '2026-09-15', net_payable: 3_000_000, paid_amount: 0, status: 'approved' },
+        { due_date: '2026-10-01', net_payable: 4_000_000, paid_amount: 4_000_000, status: 'paid' },
+      ],
+      new Date('2026-12-17T00:00:00Z'),
+    );
+
+    expect(aging.openInvoiceCount).toBe(4);
+    expect(aging.currentAmount).toBe(10_000_000);
+    expect(aging.overdue1To30Amount).toBe(4_000_000);
+    expect(aging.overdue31To60Amount).toBe(8_000_000);
+    expect(aging.overdue60PlusAmount).toBe(3_000_000);
+    expect(aging.totalOutstandingAmount).toBe(25_000_000);
+  });
+
+  it('computes vendor fulfillment rate and clean 3-way match rate accurately', () => {
+    const perf = computeVendorPerformance({
+      vendors: [{ id: 'v1', name: 'PT Nusantara Roastery' }],
+      purchaseOrders: [
+        { id: 'po1', vendor_id: 'v1' },
+        { id: 'po2', vendor_id: 'v1' },
+      ],
+      goodsReceipts: [{ po_id: 'po1' }],
+      invoices: [
+        { vendor_id: 'v1', match_status: 'matched', gross_amount: 11_100_000 },
+        { vendor_id: 'v1', match_status: 'price_variance', gross_amount: 2_220_000 },
+      ],
+    });
+
+    expect(perf).toHaveLength(1);
+    expect(perf[0].poCount).toBe(2);
+    expect(perf[0].receivedPoCount).toBe(1);
+    expect(perf[0].fulfillmentRatePct).toBe(50);
+    expect(perf[0].cleanMatchRatePct).toBe(50);
+    expect(perf[0].totalBilledAmount).toBe(13_320_000);
+  });
+
+  it('maintains identical dictionary keys between en-US and id-ID', () => {
+    const enKeys = Object.keys(SPEND_DICT['en-US']).sort();
+    const idKeys = Object.keys(SPEND_DICT['id-ID']).sort();
+    expect(enKeys).toEqual(idKeys);
+    expect(tSpend('en-US', 'login.submit')).toBe('Sign in to HOne Spend');
+    expect(tSpend('id-ID', 'login.submit')).toBe('Masuk ke HOne Spend');
   });
 });

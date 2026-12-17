@@ -1,10 +1,12 @@
 import React from 'react';
 import { ShieldCheck, BookOpen, Download, Link2, CheckCircle2 } from 'lucide-react';
 import { buildCsvContent, formatDate, formatDateTime, formatIDR } from '../lib/spendDomain';
+import { tSpend } from '../lib/i18n';
 import { useSpendStore } from '../store/useSpendStore';
 
 export const AuditTracePage: React.FC = () => {
   const snapshot = useSpendStore((s) => s.snapshot);
+  const locale = useSpendStore((s) => s.locale);
   if (!snapshot) return null;
 
   const handleExportAuditCsv = () => {
@@ -34,9 +36,9 @@ export const AuditTracePage: React.FC = () => {
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-extrabold text-[#1B263B]">Audit Trail, Traceability & Immutable GL Journals</h2>
+          <h2 className="text-xl font-extrabold text-[#1B263B]">{tSpend(locale, 'audit.title')}</h2>
           <p className="text-xs text-[#4A647D]">
-            Penelusuran end-to-end PR → RFQ → PO → GR → Invoice → Payment → Jurnal Double-Entry seimbang (Read-Only Auditor compliant).
+            {tSpend(locale, 'audit.subtitle')}
           </p>
         </div>
 
@@ -46,7 +48,7 @@ export const AuditTracePage: React.FC = () => {
           className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#1B263B] text-[#F8FBFE] text-xs font-extrabold hover:bg-[#2D5A88] self-start cursor-pointer"
         >
           <Download className="w-3.5 h-3.5" />
-          Ekspor CSV Audit Trail
+          {tSpend(locale, 'audit.exportCsv')}
         </button>
       </div>
 

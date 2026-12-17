@@ -1,15 +1,18 @@
 import { create } from 'zustand';
 import { clearStoredSession, fetchBootstrap, loadStoredSession } from '../lib/apiClient';
+import { readSpendLocale, saveSpendLocale, type SpendLocale } from '../lib/i18n';
 import type { BootstrapSnapshot, SpendAuthUser } from '../types/spend';
 
 interface SpendStore {
   authUser: SpendAuthUser | null;
   snapshot: BootstrapSnapshot | null;
+  locale: SpendLocale;
   loading: boolean;
   error: string | null;
   toast: string | null;
 
   setAuthUser: (user: SpendAuthUser | null) => void;
+  setLocale: (locale: SpendLocale) => void;
   refreshData: () => Promise<void>;
   showToast: (msg: string) => void;
   clearToast: () => void;
@@ -17,15 +20,22 @@ interface SpendStore {
 }
 
 const initialSession = typeof window !== 'undefined' ? loadStoredSession() : null;
+const initialLocale: SpendLocale = typeof window !== 'undefined' ? readSpendLocale() : 'en-US';
 
 export const useSpendStore = create<SpendStore>((set) => ({
   authUser: initialSession?.user ?? null,
   snapshot: null,
+  locale: initialLocale,
   loading: false,
   error: null,
   toast: null,
 
   setAuthUser: (user) => set({ authUser: user }),
+
+  setLocale: (locale) => {
+    saveSpendLocale(locale);
+    set({ locale });
+  },
 
   refreshData: async () => {
     set({ loading: true, error: null });

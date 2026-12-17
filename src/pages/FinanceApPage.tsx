@@ -9,15 +9,18 @@ import {
 import { approveInvoice, recordPayment } from '../lib/apiClient';
 import {
   buildCsvContent,
+  computeApAging,
   formatDate,
   formatIDR,
   PPH_RATES,
 } from '../lib/spendDomain';
+import { tSpend } from '../lib/i18n';
 import { useSpendStore } from '../store/useSpendStore';
 
 export const FinanceApPage: React.FC = () => {
   const authUser = useSpendStore((s) => s.authUser);
   const snapshot = useSpendStore((s) => s.snapshot);
+  const locale = useSpendStore((s) => s.locale);
   const refreshData = useSpendStore((s) => s.refreshData);
   const showToast = useSpendStore((s) => s.showToast);
 
@@ -30,6 +33,7 @@ export const FinanceApPage: React.FC = () => {
   if (!snapshot || !authUser) return null;
 
   const isFinance = authUser.role === 'finance';
+  const aging = computeApAging(snapshot.invoices);
 
   const handleExportApCsv = () => {
     const headers = [
@@ -94,9 +98,9 @@ export const FinanceApPage: React.FC = () => {
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-extrabold text-[#1B263B]">Accounts Payable, 3-Way Match & Pajak Indonesia</h2>
+          <h2 className="text-xl font-extrabold text-[#1B263B]">{tSpend(locale, 'finance.title')}</h2>
           <p className="text-xs text-[#4A647D]">
-            Verifikasi 3-Way Match (PO + GR/BAST + Invoice), PPN Masukan 11%, potongan PPh 23 / 4(2), alokasi bayar & jurnal otomatis.
+            {tSpend(locale, 'finance.subtitle')}
           </p>
         </div>
 
@@ -106,8 +110,36 @@ export const FinanceApPage: React.FC = () => {
           className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#E8F1F8] border border-[#B8D4E3] text-[#1B263B] text-xs font-extrabold hover:bg-[#D5E6F4] self-start cursor-pointer"
         >
           <Download className="w-3.5 h-3.5 text-[#2D5A88]" />
-          Ekspor CSV AP & Pajak (PPN/PPh)
+          {tSpend(locale, 'finance.exportCsv')}
         </button>
+      </div>
+
+      {/* AP Aging & Payment Forecast (Epic 7) */}
+      <div className="p-4 rounded-[24px] bg-white border border-[#B8D4E3]/70 space-y-3">
+        <div className="flex items-center justify-between text-xs font-extrabold text-[#1B263B]">
+          <span>{tSpend(locale, 'finance.agingTitle')}</span>
+          <span className="font-mono text-[#2D5A88] tabular-nums">
+            {aging.openInvoiceCount} open • {formatIDR(aging.totalOutstandingAmount)}
+          </span>
+        </div>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+          <div className="p-3 rounded-2xl bg-[#F8FBFE] border border-[#B8D4E3]/60">
+            <div className="text-[10px] font-bold text-[#4A647D]">{tSpend(locale, 'finance.agingCurrent')}</div>
+            <div className="font-extrabold text-[#1B263B] tabular-nums mt-0.5">{formatIDR(aging.currentAmount)}</div>
+          </div>
+          <div className="p-3 rounded-2xl bg-[#F8FBFE] border border-[#B8D4E3]/60">
+            <div className="text-[10px] font-bold text-[#4A647D]">{tSpend(locale, 'finance.aging1_30')}</div>
+            <div className="font-extrabold text-[#2D5A88] tabular-nums mt-0.5">{formatIDR(aging.overdue1To30Amount)}</div>
+          </div>
+          <div className="p-3 rounded-2xl bg-[#FEF3C7]/45 border border-[#F59E0B]/30">
+            <div className="text-[10px] font-bold text-[#92400E]">{tSpend(locale, 'finance.aging31_60')}</div>
+            <div className="font-extrabold text-[#92400E] tabular-nums mt-0.5">{formatIDR(aging.overdue31To60Amount)}</div>
+          </div>
+          <div className="p-3 rounded-2xl bg-[#FEE2E2]/55 border border-[#DC2626]/25">
+            <div className="text-[10px] font-bold text-[#991B1B]">{tSpend(locale, 'finance.aging60Plus')}</div>
+            <div className="font-extrabold text-[#991B1B] tabular-nums mt-0.5">{formatIDR(aging.overdue60PlusAmount)}</div>
+          </div>
+        </div>
       </div>
 
       {errMsg && (

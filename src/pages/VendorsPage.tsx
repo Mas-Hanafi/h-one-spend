@@ -8,7 +8,8 @@ import {
   Upload,
 } from 'lucide-react';
 import { registerVendor, uploadAttachment, verifyVendor } from '../lib/apiClient';
-import { formatDate } from '../lib/spendDomain';
+import { computeVendorPerformance, formatDate, formatIDR } from '../lib/spendDomain';
+import { tSpend } from '../lib/i18n';
 import { useSpendStore } from '../store/useSpendStore';
 
 const ALLOWED_DOC_TYPES = new Set(['application/pdf', 'image/png', 'image/jpeg', 'image/webp']);
@@ -16,6 +17,7 @@ const ALLOWED_DOC_TYPES = new Set(['application/pdf', 'image/png', 'image/jpeg',
 export const VendorsPage: React.FC = () => {
   const authUser = useSpendStore((s) => s.authUser);
   const snapshot = useSpendStore((s) => s.snapshot);
+  const locale = useSpendStore((s) => s.locale);
   const refreshData = useSpendStore((s) => s.refreshData);
   const showToast = useSpendStore((s) => s.showToast);
 
@@ -37,6 +39,12 @@ export const VendorsPage: React.FC = () => {
 
   const canRegister = ['purchasing', 'finance', 'approver'].includes(authUser.role);
   const isFinance = authUser.role === 'finance';
+  const vendorPerf = computeVendorPerformance({
+    vendors: snapshot.vendors,
+    purchaseOrders: snapshot.purchaseOrders,
+    goodsReceipts: snapshot.goodsReceipts,
+    invoices: snapshot.invoices,
+  });
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -107,9 +115,9 @@ export const VendorsPage: React.FC = () => {
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-extrabold text-[#1B263B]">Vendor Ecosystem & Bank Maker-Checker</h2>
+          <h2 className="text-xl font-extrabold text-[#1B263B]">{tSpend(locale, 'vendors.title')}</h2>
           <p className="text-xs text-[#4A647D]">
-            Registrasi pemasok hospitality, enkripsi rekening AES-256-GCM (tampil termasking), verifikasi Finance, dan SLA kontrak.
+            {tSpend(locale, 'vendors.subtitle')}
           </p>
         </div>
 
@@ -124,6 +132,31 @@ export const VendorsPage: React.FC = () => {
           </button>
         )}
       </div>
+
+      {/* Vendor Performance Scorecard (Epic 7) */}
+      {vendorPerf.length > 0 && (
+        <div className="p-4 rounded-[24px] bg-white border border-[#B8D4E3]/70 space-y-2.5">
+          <div className="text-xs font-extrabold text-[#1B263B]">{tSpend(locale, 'vendors.perfTitle')}</div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            {vendorPerf.map((row) => (
+              <div key={row.vendorId} className="p-3 rounded-2xl bg-[#F8FBFE] border border-[#B8D4E3]/60 flex items-center justify-between gap-3 text-xs">
+                <div className="min-w-0">
+                  <div className="font-extrabold text-[#1B263B] truncate">{row.vendorName}</div>
+                  <div className="text-[10px] text-[#4A647D] mt-0.5">
+                    {tSpend(locale, 'vendors.perfOrders')}: <strong>{row.poCount}</strong> • {tSpend(locale, 'vendors.perfFulfillment')}:{' '}
+                    <strong>{row.fulfillmentRatePct}%</strong> • {tSpend(locale, 'vendors.perfMatch')}:{' '}
+                    <strong>{row.cleanMatchRatePct}%</strong>
+                  </div>
+                </div>
+                <div className="text-right shrink-0">
+                  <div className="text-[10px] text-[#4A647D]">{tSpend(locale, 'vendors.perfBilled')}</div>
+                  <div className="font-extrabold text-[#2D5A88] tabular-nums">{formatIDR(row.totalBilledAmount)}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {errMsg && (
         <div className="p-3.5 rounded-2xl bg-[#FEE2E2] text-[#991B1B] text-xs font-bold flex items-center gap-2">

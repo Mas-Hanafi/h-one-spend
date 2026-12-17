@@ -237,3 +237,107 @@ export function formatDateTime(iso: string | null | undefined): string {
     minute: '2-digit',
   });
 }
+
+export interface ApAgingSummary {
+  currentAmount: number;
+  overdue1To30Amount: number;
+  overdue31To60Amount: number;
+  overdue60PlusAmount: number;
+  totalOutstandingAmount: number;
+  openInvoiceCount: number;
+}
+
+export function computeApAging(
+  invoices: Array<{
+    due_date: string | null | undefined;
+    net_payable: number | string;
+    paid_amount: number | string;
+    status: string;
+  }>,
+  asOfDate: Date = new Date(),
+): ApAgingSummary {
+  const result: ApAgingSummary = {
+    currentAmount: 0,
+    overdue1To30Amount: 0,
+    overdue31To60Amount: 0,
+    overdue60PlusAmount: 0,
+    totalOutstandingAmount: 0,
+    openInvoiceCount: 0,
+  };
+
+  const asOfMs = Date.UTC(asOfDate.getUTCFullYear(), asOfDate.getUTCMonth(), asOfDate.getUTCDate());
+
+  for (const inv of invoices) {
+    if (inv.status === 'paid' || inv.status === 'rejected' || inv.status === 'cancelled') continue;
+    const outstanding = Math.max(0, Math.round(Number(inv.net_payable) - Number(inv.paid_amount)));
+    if (outstanding <= 0) continue;
+
+    result.openInvoiceCount += 1;
+    result.totalOutstandingAmount += outstanding;
+
+    const due = inv.due_date ? new Date(inv.due_date) : null;
+    if (!due || Number.isNaN(due.getTime())) {
+      result.currentAmount += outstanding;
+      continue;
+    }
+
+    const dueMs = Date.UTC(due.getUTCFullYear(), due.getUTCMonth(), due.getUTCDate());
+    const overdueDays = Math.floor((asOfMs - dueMs) / (24 * 60 * 60 * 1000));
+
+    if (overdueDays <= 0) {
+      result.currentAmount += outstanding;
+    } else if (overdueDays <= 30) {
+      result.overdue1To30Amount += outstanding;
+    } else if (overdueDays <= 60) {
+      result.overdue31To60Amount += outstanding;
+    } else {
+      result.overdue60PlusAmount += outstanding;
+    }
+  }
+
+  return result;
+}
+
+export interface VendorPerformanceRow {
+  vendorId: string;
+  vendorName: string;
+  poCount: number;
+  receivedPoCount: number;
+  fulfillmentRatePct: number;
+  invoiceCount: number;
+  cleanMatchRatePct: number;
+  totalBilledAmount: number;
+}
+
+export function computeVendorPerformance(params: {
+  vendors: Array<{ id: string; name: string }>;
+  purchaseOrders: Array<{ id: string; vendor_id: string }>;
+  goodsReceipts: Array<{ po_id: string }>;
+  invoices: Array<{ vendor_id: string; match_status: string; gross_amount: number | string }>;
+}): VendorPerformanceRow[] {
+  const receivedPoIds = new Set(params.goodsReceipts.map((gr) => gr.po_id));
+
+  return params.vendors.map((vendor) => {
+    const vendorPos = params.purchaseOrders.filter((po) => po.vendor_id === vendor.id);
+    const receivedPoCount = vendorPos.filter((po) => receivedPoIds.has(po.id)).length;
+    const vendorInvoices = params.invoices.filter((inv) => inv.vendor_id === vendor.id);
+    const cleanInvoices = vendorInvoices.filter(
+      (inv) => inv.match_status === 'matched' || inv.match_status === 'matched_3way' || inv.match_status === 'matched_2way',
+    ).length;
+    const totalBilledAmount = vendorInvoices.reduce(
+      (sum, inv) => sum + Math.max(0, Math.round(Number(inv.gross_amount) || 0)),
+      0,
+    );
+
+    return {
+      vendorId: vendor.id,
+      vendorName: vendor.name,
+      poCount: vendorPos.length,
+      receivedPoCount,
+      fulfillmentRatePct: vendorPos.length > 0 ? Math.round((receivedPoCount / vendorPos.length) * 100) : 0,
+      invoiceCount: vendorInvoices.length,
+      cleanMatchRatePct: vendorInvoices.length > 0 ? Math.round((cleanInvoices / vendorInvoices.length) * 100) : 100,
+      totalBilledAmount,
+    };
+  });
+}

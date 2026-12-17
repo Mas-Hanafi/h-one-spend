@@ -15,6 +15,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { useSpendStore } from '../store/useSpendStore';
+import { tSpend } from '../lib/i18n';
 import type { SpendRole } from '../lib/spendDomain';
 
 const ROLE_LABELS: Record<SpendRole, string> = {
@@ -32,6 +33,8 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
   const authUser = useSpendStore((s) => s.authUser);
   const snapshot = useSpendStore((s) => s.snapshot);
+  const locale = useSpendStore((s) => s.locale);
+  const setLocale = useSpendStore((s) => s.setLocale);
   const loading = useSpendStore((s) => s.loading);
   const toast = useSpendStore((s) => s.toast);
   const clearToast = useSpendStore((s) => s.clearToast);
@@ -54,13 +57,13 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     snapshot?.invoices.filter((inv) => inv.status === 'submitted' || inv.status === 'exception').length ?? 0;
 
   const navItems = isVendor
-    ? [{ to: '/vendor-portal', label: 'Portal Vendor', icon: Truck, badge: snapshot?.rfqs.filter((r) => r.status === 'published').length ?? 0 }]
+    ? [{ to: '/vendor-portal', label: tSpend(locale, 'nav.vendorPortal'), icon: Truck, badge: snapshot?.rfqs.filter((r) => r.status === 'published').length ?? 0 }]
     : [
-        { to: '/overview', label: 'Overview & Budget', icon: LayoutDashboard, badge: 0 },
-        { to: '/procurement', label: 'Procurement (PR/RFQ/PO)', icon: ShoppingCart, badge: pendingPrCount },
-        { to: '/finance', label: 'AP, 3-Way Match & Tax', icon: Landmark, badge: pendingInvCount },
-        { to: '/vendors', label: 'Vendor Ecosystem', icon: Building2, badge: 0 },
-        { to: '/audit', label: 'Audit Trail & Jurnal GL', icon: ShieldCheck, badge: 0 },
+        { to: '/overview', label: tSpend(locale, 'nav.overview'), icon: LayoutDashboard, badge: 0 },
+        { to: '/procurement', label: tSpend(locale, 'nav.procurement'), icon: ShoppingCart, badge: pendingPrCount },
+        { to: '/finance', label: tSpend(locale, 'nav.finance'), icon: Landmark, badge: pendingInvCount },
+        { to: '/vendors', label: tSpend(locale, 'nav.vendors'), icon: Building2, badge: 0 },
+        { to: '/audit', label: tSpend(locale, 'nav.audit'), icon: ShieldCheck, badge: 0 },
       ];
 
   return (
@@ -68,11 +71,33 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       {/* Desktop Material You Navigation Rail */}
       <aside className="hidden lg:flex lg:flex-col lg:w-72 lg:fixed lg:inset-y-0 bg-[#E8F1F8]/80 backdrop-blur-md border-r border-[#B8D4E3]/70 z-30">
         <div className="px-5 py-4 border-b border-[#B8D4E3]/60 flex flex-col gap-1.5">
-          <div className="flex items-center gap-2">
-            <img src="/logo-hone.png" alt="H ONE" className="h-7 w-auto object-contain select-none" />
-            <span className="px-2.5 py-0.5 rounded-full bg-[#2D5A88] text-[#F8FBFE] font-extrabold text-[10px] tracking-widest uppercase">
-              SPEND
-            </span>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <img src="/logo-hone.png" alt="H ONE" className="h-7 w-auto object-contain select-none" />
+              <span className="px-2.5 py-0.5 rounded-full bg-[#2D5A88] text-[#F8FBFE] font-extrabold text-[10px] tracking-widest uppercase">
+                SPEND
+              </span>
+            </div>
+            <div className="inline-flex p-0.5 rounded-full bg-white border border-[#B8D4E3]/70">
+              <button
+                type="button"
+                onClick={() => setLocale('en-US')}
+                className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold cursor-pointer ${
+                  locale === 'en-US' ? 'bg-[#2D5A88] text-white' : 'text-[#1B263B]'
+                }`}
+              >
+                EN
+              </button>
+              <button
+                type="button"
+                onClick={() => setLocale('id-ID')}
+                className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold cursor-pointer ${
+                  locale === 'id-ID' ? 'bg-[#2D5A88] text-white' : 'text-[#1B263B]'
+                }`}
+              >
+                ID
+              </button>
+            </div>
           </div>
           <div className="text-[10px] font-bold tracking-wide text-[#4A647D] uppercase">
             {isVendor ? 'External Vendor Workspace' : 'Hospitality P2P & Finance OS'}

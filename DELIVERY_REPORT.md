@@ -4,8 +4,7 @@
 **Date:** 2026-12-03  
 **Production URL:** https://h-one-spend.vercel.app  
 **Live API Endpoint (Neon Functions):** https://br-icy-silence-beouquku-spendapi.compute.c-9.us-east-2.aws.neon.tech  
-**GitHub Repository:** https://github.com/Mas-Hanafi/h-one-spend (`main`)  
-**Workspace Path:** `C:\Users\Arjuna\Desktop\Project\Hone-Finance-Dept`
+**GitHub Repository:** https://github.com/Mas-Hanafi/h-one-spend (`main`)
 
 ---
 

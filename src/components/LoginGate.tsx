@@ -13,6 +13,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { loginSpend } from '../lib/apiClient';
+import { tSpend } from '../lib/i18n';
 import { useSpendStore } from '../store/useSpendStore';
 
 const INTERNAL_PERSONAS = [
@@ -79,6 +80,8 @@ const VENDOR_PERSONAS = [
 
 export const LoginGate: React.FC = () => {
   const setAuthUser = useSpendStore((s) => s.setAuthUser);
+  const locale = useSpendStore((s) => s.locale);
+  const setLocale = useSpendStore((s) => s.setLocale);
   const [workspaceTab, setWorkspaceTab] = useState<'internal' | 'vendor'>('internal');
   const [email, setEmail] = useState(INTERNAL_PERSONAS[3].email);
   const [pin, setPin] = useState('');
@@ -96,7 +99,7 @@ export const LoginGate: React.FC = () => {
     e.preventDefault();
     setError(null);
     if (!email.trim() || !/^\d{4,8}$/.test(pin.trim())) {
-      setError('Masukkan email dan PIN 4–8 digit angka.');
+      setError(tSpend(locale, 'login.invalidInput'));
       return;
     }
     setLoading(true);
@@ -129,10 +132,10 @@ export const LoginGate: React.FC = () => {
                 Hospitality Procurement & Finance OS
               </div>
               <h1 className="text-2xl font-extrabold leading-tight tracking-tight">
-                Procure-to-Pay, Vendor Portal & Kontrol AP Terpadu
+                {tSpend(locale, 'login.heroTitle')}
               </h1>
               <p className="text-xs text-[#E8F1F8]/85 leading-relaxed">
-                Satu platform untuk PR, Approval (SoD), RFQ & Bid Comparison, PO, Goods Receipt, 3-Way Matching (PPN 11% & PPh 23/4(2)), Budget Commitment, Pembayaran, dan Jurnal Double-Entry immutable.
+                {tSpend(locale, 'login.heroDesc')}
               </p>
             </div>
           </div>
@@ -152,11 +155,33 @@ export const LoginGate: React.FC = () => {
 
         {/* Right Login Form */}
         <div className="lg:col-span-3 p-6 sm:p-8 bg-[#F8FBFE] flex flex-col justify-center space-y-5">
-          <div>
-            <h2 className="text-xl font-extrabold text-[#1B263B]">Masuk ke HOne Spend</h2>
-            <p className="text-xs text-[#4A647D] mt-0.5">
-              Pilih Workspace Internal (Hotel/Resort) atau Portal Vendor Eksternal lalu masukkan PIN.
-            </p>
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h2 className="text-xl font-extrabold text-[#1B263B]">{tSpend(locale, 'login.heading')}</h2>
+              <p className="text-xs text-[#4A647D] mt-0.5">
+                {tSpend(locale, 'login.subheading')}
+              </p>
+            </div>
+            <div className="inline-flex p-0.5 rounded-full bg-[#E8F1F8] border border-[#B8D4E3]/70 shrink-0" role="group" aria-label="Language switcher">
+              <button
+                type="button"
+                onClick={() => setLocale('en-US')}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold cursor-pointer ${
+                  locale === 'en-US' ? 'bg-[#2D5A88] text-white' : 'text-[#1B263B]'
+                }`}
+              >
+                EN (US)
+              </button>
+              <button
+                type="button"
+                onClick={() => setLocale('id-ID')}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold cursor-pointer ${
+                  locale === 'id-ID' ? 'bg-[#2D5A88] text-white' : 'text-[#1B263B]'
+                }`}
+              >
+                ID
+              </button>
+            </div>
           </div>
 
           {/* Workspace Switcher Pills */}
@@ -174,7 +199,7 @@ export const LoginGate: React.FC = () => {
                   : 'text-[#1B263B] hover:bg-white/70'
               }`}
             >
-              Internal Workspace (5 Role)
+              {tSpend(locale, 'login.tabInternal')}
             </button>
             <button
               type="button"
@@ -189,7 +214,7 @@ export const LoginGate: React.FC = () => {
                   : 'text-[#1B263B] hover:bg-white/70'
               }`}
             >
-              Vendor Portal (2 Supplier)
+              {tSpend(locale, 'login.tabVendor')}
             </button>
           </div>
 
@@ -227,7 +252,7 @@ export const LoginGate: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="text-xs font-bold text-[#1B263B] block mb-1.5">Email Akun</label>
+                <label className="text-xs font-bold text-[#1B263B] block mb-1.5">{tSpend(locale, 'login.emailLabel')}</label>
                 <div className="relative">
                   <Mail className="w-4 h-4 text-[#2D5A88] absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
@@ -240,7 +265,7 @@ export const LoginGate: React.FC = () => {
                 </div>
               </div>
               <div>
-                <label className="text-xs font-bold text-[#1B263B] block mb-1.5">PIN Akses (4–8 Digit)</label>
+                <label className="text-xs font-bold text-[#1B263B] block mb-1.5">{tSpend(locale, 'login.pinLabel')}</label>
                 <div className="relative">
                   <KeyRound className="w-4 h-4 text-[#2D5A88] absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
@@ -250,7 +275,7 @@ export const LoginGate: React.FC = () => {
                     maxLength={8}
                     value={pin}
                     onChange={(e) => setPin(e.target.value.replace(/[^0-9]/g, ''))}
-                    placeholder="Masukkan PIN..."
+                    placeholder={tSpend(locale, 'login.pinPlaceholder')}
                     className="w-full rounded-2xl border border-[#B8D4E3] bg-white pl-10 pr-3 py-2.5 text-sm font-extrabold tracking-[0.25em] text-[#1B263B] focus:outline-none focus:ring-2 focus:ring-[#3B82A6]"
                   />
                 </div>
@@ -269,7 +294,7 @@ export const LoginGate: React.FC = () => {
               disabled={loading}
               className="w-full py-3.5 rounded-full bg-[#2D5A88] text-[#F8FBFE] text-sm font-extrabold hover:bg-[#1B263B] shadow-md transition-all disabled:opacity-60 cursor-pointer"
             >
-              {loading ? 'Memverifikasi Sesi Postgres...' : 'Masuk ke HOne Spend'}
+              {loading ? tSpend(locale, 'login.submitting') : tSpend(locale, 'login.submit')}
             </button>
           </form>
         </div>

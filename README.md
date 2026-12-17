@@ -51,3 +51,5 @@ neon deploy --env .env.local
 npm run db:migrate
 npm run verify:e2e
 ```
+
+`npm run verify:e2e` never touches your main database. It creates a throwaway Neon branch, deploys the API to it, runs the 9 gates there and deletes the branch (`--keep` keeps it). It needs the Neon CLI signed in and a project id from `NEON_PROJECT_ID`, `--project-id` or the `.neon` file. Running `scripts/verify-spend-e2e.mjs` directly against a database refuses unless `E2E_ALLOW_DEFAULT=1`, because the test data it writes (including immutable journals) cannot be removed.

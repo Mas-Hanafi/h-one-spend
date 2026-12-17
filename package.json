@@ -12,7 +12,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "db:migrate": "node scripts/migrate-neon.mjs",
-    "verify:e2e": "node scripts/verify-spend-e2e.mjs"
+    "verify:e2e": "node scripts/verify-e2e-branch.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1183.0",

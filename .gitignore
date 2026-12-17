@@ -6,6 +6,7 @@ coverage/
 # Environment & Neon secrets
 .env
 .env.local
+.env.e2e
 .env.*.local
 .neon
 .neon/

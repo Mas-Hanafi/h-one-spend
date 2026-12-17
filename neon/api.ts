@@ -485,7 +485,15 @@ app.get('/api/v1/bootstrap', async (c) => {
       client.query(`SELECT * FROM spend_goods_receipts ORDER BY received_at DESC LIMIT 60`),
       client.query(`SELECT * FROM spend_invoices ORDER BY created_at DESC LIMIT 60`),
       client.query(`SELECT * FROM spend_payments ORDER BY created_at DESC LIMIT 60`),
-      client.query(`SELECT * FROM spend_journals ORDER BY created_at DESC LIMIT 60`),
+      // Journals are immutable, so one whose invoice or payment no longer exists (a cleaned-up test run) can never be removed.
+      // Hide it from the audit view instead; journals from other sources are always shown.
+      client.query(
+        `SELECT * FROM spend_journals j
+         WHERE j.source_type NOT IN ('invoice', 'payment')
+            OR (j.source_type = 'invoice' AND EXISTS (SELECT 1 FROM spend_invoices i WHERE i.id = j.source_id))
+            OR (j.source_type = 'payment' AND EXISTS (SELECT 1 FROM spend_payments p WHERE p.id = j.source_id))
+         ORDER BY j.created_at DESC LIMIT 60`
+      ),
       client.query(`SELECT * FROM spend_audit_events ORDER BY occurred_at DESC LIMIT 100`),
     ]);
 

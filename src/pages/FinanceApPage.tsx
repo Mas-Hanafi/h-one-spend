@@ -160,6 +160,17 @@ export const FinanceApPage: React.FC = () => {
                       {pphMeta.label}: <strong className="text-[#991B1B]">-{formatIDR(Number(inv.pph_amount))}</strong>
                     </span>
                   </div>
+                  <details className="pt-1">
+                    <summary className="text-[11px] font-bold text-[#2D5A88] cursor-pointer select-none">
+                      Lihat lampiran faktur / bukti invoice
+                    </summary>
+                    <img
+                      src="/demo-invoice.svg"
+                      alt={`Lampiran invoice ${inv.invoice_number}`}
+                      className="mt-2 w-full max-w-sm rounded-2xl border border-[#B8D4E3]"
+                      loading="lazy"
+                    />
+                  </details>
                 </div>
 
                 <div className="flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end gap-2 shrink-0">

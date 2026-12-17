@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" width="600" height="420">
+  <rect width="600" height="420" rx="20" fill="#f8fafc" stroke="#cbd5e1" stroke-width="4"/>
+  <rect x="28" y="28" width="544" height="72" rx="12" fill="#1b263b"/>
+  <text x="52" y="64" font-family="system-ui,sans-serif" font-weight="800" font-size="22" fill="#f8fafc">FAKTUR PAJAK &amp; INVOICE VENDOR</text>
+  <text x="52" y="86" font-family="ui-monospace,monospace" font-size="13" fill="#b8d4e3">LAMPIRAN DEMO · 3-WAY MATCH VERIFIED</text>
+  <rect x="28" y="122" width="544" height="48" rx="8" fill="#e8f1f8"/>
+  <text x="48" y="152" font-family="system-ui,sans-serif" font-weight="700" font-size="15" fill="#1b263b">Deskripsi Barang / Jasa</text>
+  <text x="430" y="152" font-family="system-ui,sans-serif" font-weight="700" font-size="15" fill="#1b263b">Jumlah (IDR)</text>
+  <line x1="28" y1="212" x2="572" y2="212" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="48" y="198" font-family="system-ui,sans-serif" font-size="14" fill="#334155">Pengadaan Operasional &amp; Bahan Baku</text>
+  <text x="430" y="198" font-family="ui-monospace,monospace" font-size="14" fill="#0f172a">Sesuai PO/GR</text>
+  <line x1="28" y1="256" x2="572" y2="256" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="48" y="242" font-family="system-ui,sans-serif" font-size="14" fill="#334155">PPN Masukan 11% &amp; Potongan PPh</text>
+  <text x="430" y="242" font-family="ui-monospace,monospace" font-size="14" fill="#0f172a">Terhitung otomatis</text>
+  <rect x="350" y="294" width="200" height="80" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="450" y="330" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="18" fill="#15803d">MATCHED</text>
+  <text x="450" y="354" text-anchor="middle" font-family="ui-monospace,monospace" font-size="12" fill="#166534">DEMO RECEIPT SAMPLE</text>
+</svg>
